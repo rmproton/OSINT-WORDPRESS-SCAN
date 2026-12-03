@@ -1,6 +1,7 @@
 # OSINT-WORDPRESS-SCAN — WordPress Uploads Gallery Viewer
 
 ## Coupling this tool with *Google Dorks* is clearly discouraged as it would be deemed clearly unethical.
+### "For my website I used Wordpress, it's so easy it took me 5 minutes to set up" - Harold 52yo, CTO 
 
 Turn an **open WordPress `wp-content/uploads/` directory listing** into a clean,
 browsable, exportable image inventory.
