@@ -1,0 +1,45 @@
+# Dependencies
+node_modules/
+
+# TypeScript build
+dist/
+*.tsbuildinfo
+
+# Environment (keep example templates tracked)
+.env
+.env.*
+!.env.example
+
+# Logs and debug
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Test / coverage
+coverage/
+.nyc_output/
+
+# Caches
+.cache/
+.eslintcache
+*.pid
+*.seed
+*.pid.lock
+
+# OS
+.DS_Store
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# Local tooling
+.nodeswitcher
+
+# IDE / editors
+.idea/
+*.swp
+*.swo
+*~

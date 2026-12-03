@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0d12">
+  <title>OSINT-WORDPRESS-SCAN · WordPress uploads gallery</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%237c6cff'/%3E%3Cstop offset='1' stop-color='%23c06cff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='8' fill='url(%23g)'/%3E%3Crect x='8' y='8' width='7' height='7' rx='1.5' fill='white'/%3E%3Crect x='17' y='8' width='7' height='7' rx='1.5' fill='white' opacity='.7'/%3E%3Crect x='8' y='17' width='7' height='7' rx='1.5' fill='white' opacity='.7'/%3E%3Crect x='17' y='17' width='7' height='7' rx='1.5' fill='white' opacity='.45'/%3E%3C/svg%3E">
+  <script>
+    (function () {
+      var t = localStorage.getItem('theme');
+      if (!t) t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+      document.documentElement.dataset.theme = t;
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <button class="icon-btn nav-toggle" id="navToggle" aria-label="Browse folders" aria-controls="sidebar" aria-expanded="false">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <path d="M4 6h16M4 12h16M4 18h10"/>
+      </svg>
+    </button>
+
+    <a class="brand" href="/" aria-label="OSINT-WORDPRESS-SCAN home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+          <rect x="3" y="3" width="8" height="8" rx="2"/>
+          <rect x="13" y="3" width="8" height="8" rx="2" opacity=".7"/>
+          <rect x="3" y="13" width="8" height="8" rx="2" opacity=".7"/>
+          <rect x="13" y="13" width="8" height="8" rx="2" opacity=".45"/>
+        </svg>
+      </span>
+      <span class="brand-text">
+        <span class="brand-name">OSINT-WORDPRESS-SCAN</span>
+        <span class="brand-sub">Uploads gallery viewer</span>
+      </span>
+    </a>
+
+    <!-- Compact copy of the URL field, shown in the top bar once the main field scrolls away -->
+    <form class="topbar-search" id="topbarSearch" role="search" autocomplete="off">
+      <svg class="topbar-search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+        <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+      </svg>
+      <input type="url" id="topbarUrl" placeholder="https://example.com/wp-content/uploads/"
+             autocapitalize="off" spellcheck="false" enterkeyhint="go" aria-label="WordPress uploads URL">
+      <button type="submit" class="topbar-scan scan-btn" id="topbarScan" aria-label="Scan">
+        <svg class="scan-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+          <circle cx="11" cy="11" r="7"/>
+          <path d="M20 20l-3.5-3.5"/>
+        </svg>
+        <span class="btn-spinner" aria-hidden="true"></span>
+      </button>
+      <div class="scan-progress" aria-hidden="true"><div class="scan-progress-fill"></div></div>
+    </form>
+
+    <div class="topbar-actions">
+      <button class="icon-btn" id="themeToggle" aria-label="Toggle colour theme">
+        <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <circle cx="12" cy="12" r="4"/>
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+        </svg>
+        <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="app-layout">
+    <aside class="sidebar" id="sidebar" aria-label="Browse by date">
+      <div class="sidebar-header">
+        <span class="sidebar-title">Browse</span>
+        <button class="icon-btn sidebar-close" id="sidebarClose" aria-label="Close">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M18 6L6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+      <div class="sidebar-content">
+        <div class="sidebar-section" id="sidebarYears" style="display: none;">
+          <span class="sidebar-label">Year</span>
+          <div class="sidebar-buttons years" id="sidebarYearButtons"></div>
+        </div>
+        <div class="sidebar-section" id="sidebarMonths" style="display: none;">
+          <span class="sidebar-label">Month</span>
+          <div class="sidebar-buttons months" id="sidebarMonthButtons"></div>
+        </div>
+      </div>
+    </aside>
+    <div class="drawer-backdrop" id="drawerBackdrop"></div>
+
+    <main class="main-content">
+      <section class="url-input-section">
+        <div class="input-group">
+          <svg class="input-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+          </svg>
+          <input
+            type="url"
+            id="urlInput"
+            placeholder="https://example.com/wp-content/uploads/2024/"
+            autocomplete="off"
+            autocapitalize="off"
+            spellcheck="false"
+            enterkeyhint="go"
+            aria-label="WordPress uploads URL"
+          >
+          <span class="demo-badge" id="demoBadge" hidden>Demo</span>
+          <button id="scanBtn" class="btn-primary scan-btn">
+            <svg class="scan-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+              <circle cx="11" cy="11" r="7"/>
+              <path d="M20 20l-3.5-3.5"/>
+            </svg>
+            <span class="btn-spinner" aria-hidden="true"></span>
+            <span class="scan-label">Scan</span>
+          </button>
+          <div class="scan-progress" aria-hidden="true"><div class="scan-progress-fill"></div></div>
+        </div>
+        <span class="sr-only" id="scanStatusLive" aria-live="polite"></span>
+
+        <div class="options">
+          <label class="switch">
+            <input type="checkbox" id="recursiveCheck" checked>
+            <span class="switch-track" aria-hidden="true"></span>
+            <span>Include subfolders</span>
+          </label>
+          <label class="field">
+            <span>Depth</span>
+            <input type="number" id="depthInput" min="1" max="5" value="3" inputmode="numeric">
+          </label>
+          <label class="field">
+            <span>Max images</span>
+            <input type="number" id="maxImagesInput" min="100" max="10000" value="2000" step="100" inputmode="numeric">
+          </label>
+        </div>
+
+        <div class="demo-notice" id="demoNotice" role="note" hidden>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"/>
+            <path d="M12 16v-4M12 8h.01"/>
+          </svg>
+          <p>
+            <strong>You're looking at a demo.</strong>
+            This example site is built in — nothing is fetched from the internet.
+            Paste an open <code>wp-content/uploads</code> URL above to browse a real one.
+          </p>
+          <button type="button" class="demo-clear" id="demoClear">Use my own URL</button>
+        </div>
+
+        <div class="year-browser-compact" id="yearBrowserCompact" style="display: none;">
+          <div class="browser-header">
+            <span class="browser-title">Years</span>
+            <span class="browser-stats" id="browserStats"></span>
+          </div>
+          <div class="year-pills" id="yearPills"></div>
+        </div>
+      </section>
+
+      <section class="controls-sticky" id="controlsSticky">
+        <!-- One row: where you are on the left, how to view it on the right -->
+        <div class="location-row" id="locationRow">
+          <nav class="location-bar" id="locationBar" aria-label="Current folder" hidden>
+            <button class="icon-btn back-btn" id="backBtn" aria-label="Up one folder">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M19 12H5M11 18l-6-6 6-6"/>
+              </svg>
+            </button>
+            <ol class="breadcrumbs" id="breadcrumbs"></ol>
+          </nav>
+          <section class="controls" id="controls" style="display: none;">
+            <div class="stats">
+              <span id="imageCount">0 photos</span>
+              <span class="stats-files" id="fileCount"></span>
+              <span class="separator">·</span>
+              <span id="totalSize">0 KB</span>
+              <span class="filter-info" id="filterInfo"></span>
+            </div>
+            <button class="icon-btn filter-toggle" id="filterToggle" aria-label="Filter by name" aria-expanded="false">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                <circle cx="11" cy="11" r="7"/>
+                <path d="M20 20l-3.5-3.5"/>
+              </svg>
+            </button>
+            <div class="search-box" id="searchBox">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                <circle cx="11" cy="11" r="7"/>
+                <path d="M20 20l-3.5-3.5"/>
+              </svg>
+              <input type="search" id="searchInput" placeholder="Filter by name" aria-label="Filter by name" enterkeyhint="search">
+              <button id="clearSearch" class="clear-btn" style="display: none;" aria-label="Clear filter">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+                  <path d="M18 6L6 18M6 6l12 12"/>
+                </svg>
+              </button>
+              <button class="filter-close" id="filterClose" type="button" aria-label="Close filter">Done</button>
+            </div>
+            <label class="sort-select" title="Sort photos">
+              <svg class="sort-select-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 6h13M3 12h9M3 18h5M18 8v12M15 17l3 3 3-3"/>
+              </svg>
+              <select id="sortSelect" aria-label="Sort photos">
+                <option value="date" selected>Newest</option>
+                <option value="name">Name</option>
+                <option value="size-desc">Largest</option>
+                <option value="size-asc">Smallest</option>
+              </select>
+              <svg class="sort-select-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M6 9l6 6 6-6"/>
+              </svg>
+            </label>
+            <div class="view-controls" role="group" aria-label="View">
+              <button class="view-btn active" data-view="grid" aria-label="Grid view">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+                  <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+                  <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+                  <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+                </svg>
+              </button>
+              <button class="view-btn" data-view="list" aria-label="List view">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                  <path d="M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01"/>
+                </svg>
+              </button>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <section class="gallery-container" id="galleryContainer">
+        <div class="gallery grid-view" id="gallery"></div>
+      </section>
+
+      <div class="empty-state" id="emptyState">
+        <div class="empty-icon" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="3"/>
+            <circle cx="8.5" cy="8.5" r="1.5"/>
+            <path d="M21 15l-5-5L5 21"/>
+          </svg>
+        </div>
+        <h3>Enter a WordPress uploads URL</h3>
+        <p>Paste a link to an open directory listing and click Scan to view images</p>
+        <ul class="empty-hints">
+          <li><code>…/wp-content/uploads/</code><span>browse all years</span></li>
+          <li><code>…/uploads/2024/</code><span>scan one year</span></li>
+          <li><code>…/uploads/2024/03/</code><span>scan one month</span></li>
+        </ul>
+      </div>
+    </main>
+  </div>
+
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Image viewer">
+    <button class="lightbox-close" id="lightboxClose" aria-label="Close">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <path d="M18 6L6 18M6 6l12 12"/>
+      </svg>
+    </button>
+    <button class="lightbox-nav prev" id="lightboxPrev" aria-label="Previous image">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M15 18l-6-6 6-6"/>
+      </svg>
+    </button>
+    <button class="lightbox-nav next" id="lightboxNext" aria-label="Next image">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M9 18l6-6-6-6"/>
+      </svg>
+    </button>
+    <div class="lightbox-content">
+      <div class="lightbox-stage">
+        <div class="lightbox-loader" id="lightboxLoader">
+          <div class="lightbox-spinner"></div>
+          <span>Loading full resolution…</span>
+        </div>
+        <img id="lightboxImage" src="" alt="">
+      </div>
+      <div class="lightbox-info" id="lightboxInfo"></div>
+    </div>
+  </div>
+
+  <!-- Legacy elements still referenced by app.js -->
+  <div hidden>
+    <div id="quickSelector"></div>
+    <div id="navSelectors"></div>
+    <div id="yearSelector"></div>
+    <div id="monthSelector"></div>
+    <div id="yearButtons"></div>
+    <div id="monthButtons"></div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
