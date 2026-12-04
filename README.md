@@ -1,6 +1,6 @@
 # OSINT-WORDPRESS-SCAN — WordPress Uploads Gallery Viewer
 
-## Coupling this tool with *Google Dorks* is clearly discouraged as it would be deemed clearly unethical.
+## Coupling this tool with *Google Dorks* is clearly discouraged as it would be deemed clearly unethical. <img src="docs/google-dorks-emoji.webp" alt="" height="24" valign="middle">
 ### "For my website I used Wordpress, it's so easy it took me 5 minutes to set up" - Harold 52yo, CTO <img src="docs/wordpress-cto-emoji.png" alt="" height="24" valign="middle">
 
 Turn an **open WordPress `wp-content/uploads/` directory listing** into a clean,
