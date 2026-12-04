@@ -102,10 +102,17 @@ export function demoGet(url: string, options: { responseType?: string } = {}) {
     };
   }
 
+  const headers = { 'content-type': CONTENT_TYPES[path.extname(target).toLowerCase()] || 'application/octet-stream' };
+
+  // Match axios: 'stream' yields a Readable the caller pipes, like a real response
+  if (options.responseType === 'stream') {
+    return { status: 200, data: fs.createReadStream(target), headers };
+  }
+
   const buffer = fs.readFileSync(target);
   return {
     status: 200,
     data: options.responseType === 'arraybuffer' ? buffer : buffer.toString('utf8'),
-    headers: { 'content-type': CONTENT_TYPES[path.extname(target).toLowerCase()] || 'application/octet-stream' },
+    headers,
   };
 }

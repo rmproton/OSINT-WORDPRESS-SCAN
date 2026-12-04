@@ -404,13 +404,15 @@ app.get('/api/proxy', async (req: Request, res: Response) => {
       return;
     }
     
+    // Stream the remote file straight through instead of buffering the whole
+    // image in memory before sending it
     const response = await getTarget(imageUrl, {
-      responseType: 'arraybuffer',
+      responseType: 'stream',
       headers: {
         'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
       }
     });
-    
+
     const contentType = response.headers['content-type'] || 'image/jpeg';
     res.set('Content-Type', contentType);
     res.set('Cache-Control', 'public, max-age=86400');
@@ -418,9 +420,14 @@ app.get('/api/proxy', async (req: Request, res: Response) => {
     // block any script in them from running here
     res.set('Content-Security-Policy', "default-src 'none'; style-src 'unsafe-inline'; img-src data:; sandbox");
     res.set('X-Content-Type-Options', 'nosniff');
-    res.send(response.data);
+
+    const upstream = response.data as NodeJS.ReadableStream;
+    // Stop fetching if the browser goes away mid-download
+    res.on('close', () => { (upstream as any).destroy?.(); });
+    upstream.on('error', () => { if (!res.headersSent) res.status(502); res.end(); });
+    upstream.pipe(res);
   } catch (error) {
-    res.status(500).send('Failed to fetch image');
+    if (!res.headersSent) res.status(500).send('Failed to fetch image');
   }
 });
 
